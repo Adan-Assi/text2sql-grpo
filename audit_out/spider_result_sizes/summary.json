@@ -1,0 +1,28 @@
+{
+  "total_samples": 7000,
+  "successful_executions": 6997,
+  "execution_errors": 3,
+  "empty_results": 254,
+  "oversized_queries": 38,
+  "row_limit": 1000,
+  "average_result_rows": 37.11733600114335,
+  "oversized_percentage_of_training_set": 0.5428571428571428,
+  "largest_result": 18228,
+  "errors": [
+    {
+      "record_index": 3153,
+      "db_id": "assets_maintenance",
+      "error": "no such table: Ref_Company_Types"
+    },
+    {
+      "record_index": 4513,
+      "db_id": "document_management",
+      "error": "ORDER BY clause should come after INTERSECT not before"
+    },
+    {
+      "record_index": 4514,
+      "db_id": "document_management",
+      "error": "ORDER BY clause should come after INTERSECT not before"
+    }
+  ]
+}

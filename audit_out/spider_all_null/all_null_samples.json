@@ -1,0 +1,182 @@
+[
+  {
+    "record_index": 2354,
+    "db_id": "csu_1",
+    "question": "What is the average fee on a CSU campus in 2005?",
+    "query": "SELECT avg(campusfee) FROM csu_fees WHERE YEAR  =  2005",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 1,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.006814500000473345
+      }
+    ],
+    "row_count": 1
+  },
+  {
+    "record_index": 2355,
+    "db_id": "csu_1",
+    "question": "What is the average fee for a CSU campus in the year of 2005?",
+    "query": "SELECT avg(campusfee) FROM csu_fees WHERE YEAR  =  2005",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 1,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.006532637000418617
+      }
+    ],
+    "row_count": 1
+  },
+  {
+    "record_index": 3092,
+    "db_id": "behavior_monitoring",
+    "question": "Return all detention summaries.",
+    "query": "SELECT detention_summary FROM Detention",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 15,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.007043386998702772
+      }
+    ],
+    "row_count": 15
+  },
+  {
+    "record_index": 3113,
+    "db_id": "behavior_monitoring",
+    "question": "Find the texts of assessment notes for teachers with last name \"Schuster\".",
+    "query": "SELECT T1.text_of_notes FROM Assessment_Notes AS T1 JOIN Teachers AS T2 ON T1.teacher_id  =  T2.teacher_id WHERE T2.last_name  =  \"Schuster\"",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 3,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.00633998300145322
+      }
+    ],
+    "row_count": 3
+  },
+  {
+    "record_index": 5142,
+    "db_id": "cre_Drama_Workshop_Groups",
+    "question": "What are the order details of the products with price higher than 2000?",
+    "query": "SELECT T1.Other_Item_Details FROM ORDER_ITEMS AS T1 JOIN Products AS T2 ON T1.Product_ID  =  T2.Product_ID WHERE T2.Product_price  >  2000",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 13,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.007117356999515323
+      }
+    ],
+    "row_count": 13
+  },
+  {
+    "record_index": 5143,
+    "db_id": "cre_Drama_Workshop_Groups",
+    "question": "Find the order detail for the products with price above 2000.",
+    "query": "SELECT T1.Other_Item_Details FROM ORDER_ITEMS AS T1 JOIN Products AS T2 ON T1.Product_ID  =  T2.Product_ID WHERE T2.Product_price  >  2000",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 13,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.006836463000581716
+      }
+    ],
+    "row_count": 13
+  },
+  {
+    "record_index": 5901,
+    "db_id": "cre_Theme_park",
+    "question": "What is the detail of the location UK Gallery?",
+    "query": "SELECT Other_Details FROM LOCATIONS WHERE Location_Name  =  \"UK Gallery\"",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 1,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.006941416999325156
+      }
+    ],
+    "row_count": 1
+  },
+  {
+    "record_index": 5902,
+    "db_id": "cre_Theme_park",
+    "question": "Return the detail of the location named \"UK Gallery\".",
+    "query": "SELECT Other_Details FROM LOCATIONS WHERE Location_Name  =  \"UK Gallery\"",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 1,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.007125645000996883
+      }
+    ],
+    "row_count": 1
+  },
+  {
+    "record_index": 5941,
+    "db_id": "cre_Theme_park",
+    "question": "Show the details of the top 3 most expensive hotels.",
+    "query": "SELECT other_hotel_details FROM HOTELS ORDER BY price_range DESC LIMIT 3",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 3,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.006926518999534892
+      }
+    ],
+    "row_count": 3
+  },
+  {
+    "record_index": 5942,
+    "db_id": "cre_Theme_park",
+    "question": "What are the details of the three most expensive hotels?",
+    "query": "SELECT other_hotel_details FROM HOTELS ORDER BY price_range DESC LIMIT 3",
+    "attempts": 1,
+    "attempt_details": [
+      {
+        "status": "success",
+        "row_count": 3,
+        "empty_result": false,
+        "all_null_result": true,
+        "oversized": false,
+        "elapsed_seconds": 0.0074382710008649155
+      }
+    ],
+    "row_count": 3
+  }
+]

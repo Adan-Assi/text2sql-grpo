@@ -1,0 +1,11 @@
+record_index,db_id,row_count,question,query
+2354,csu_1,1,What is the average fee on a CSU campus in 2005?,SELECT avg(campusfee) FROM csu_fees WHERE YEAR  =  2005
+2355,csu_1,1,What is the average fee for a CSU campus in the year of 2005?,SELECT avg(campusfee) FROM csu_fees WHERE YEAR  =  2005
+3092,behavior_monitoring,15,Return all detention summaries.,SELECT detention_summary FROM Detention
+3113,behavior_monitoring,3,"Find the texts of assessment notes for teachers with last name ""Schuster"".","SELECT T1.text_of_notes FROM Assessment_Notes AS T1 JOIN Teachers AS T2 ON T1.teacher_id  =  T2.teacher_id WHERE T2.last_name  =  ""Schuster"""
+5142,cre_Drama_Workshop_Groups,13,What are the order details of the products with price higher than 2000?,SELECT T1.Other_Item_Details FROM ORDER_ITEMS AS T1 JOIN Products AS T2 ON T1.Product_ID  =  T2.Product_ID WHERE T2.Product_price  >  2000
+5143,cre_Drama_Workshop_Groups,13,Find the order detail for the products with price above 2000.,SELECT T1.Other_Item_Details FROM ORDER_ITEMS AS T1 JOIN Products AS T2 ON T1.Product_ID  =  T2.Product_ID WHERE T2.Product_price  >  2000
+5901,cre_Theme_park,1,What is the detail of the location UK Gallery?,"SELECT Other_Details FROM LOCATIONS WHERE Location_Name  =  ""UK Gallery"""
+5902,cre_Theme_park,1,"Return the detail of the location named ""UK Gallery"".","SELECT Other_Details FROM LOCATIONS WHERE Location_Name  =  ""UK Gallery"""
+5941,cre_Theme_park,3,Show the details of the top 3 most expensive hotels.,SELECT other_hotel_details FROM HOTELS ORDER BY price_range DESC LIMIT 3
+5942,cre_Theme_park,3,What are the details of the three most expensive hotels?,SELECT other_hotel_details FROM HOTELS ORDER BY price_range DESC LIMIT 3

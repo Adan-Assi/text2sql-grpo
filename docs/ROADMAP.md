@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-11-27
+Last updated: 2026-12-06
 
 This roadmap tracks the project's progress across nine phases (0–8), ordered by dependency.
 
@@ -58,73 +58,110 @@ This roadmap tracks the project's progress across nine phases (0–8), ordered b
 
 ## Phase 1: Dataset preparation
 
-**Status:** In progress
+**Status:** Done (verified)
 
-**Objective:** Prepare SQaLe 2 examples for Text-to-SQL GRPO training and evaluation, using the official database reconstruction behavior and excluding unusable examples without modifying source data.
+**Objective:** Prepare the original Spider dataset for the initial
+execution-based Text-to-SQL GRPO experiment without modifying source
+questions, gold SQL, or SQLite databases.
 
 **Completed:**
-- Selected SQaLe 2 as the primary dataset.
-- Loaded the dataset using the Hugging Face Datasets library.
-- Inspected the SQaLe package and its database reconstruction utilities.
-- Audited samples from the training and test datasets for SQL execution, reconstruction behavior, and data quality.
-- Confirmed that the official builder can produce databases with fewer rows than the original source data.
-- Decided to retain the official SQaLe builder unchanged and exclude unusable examples rather than repair or modify source data.
-- Decided to preserve the official schema-disjoint train/test separation.
-- Defined and documented sample eligibility rules in D-026.
+- Investigated SQaLe 2 and documented why Spider was selected instead.
+- Downloaded and extracted the Spider dataset.
+- Verified dataset record counts and train/dev database separation.
+- Verified the availability and queryability of all 160 referenced
+  train/dev databases.
+- Compared database schemas with `tables.json`, including SQLite
+  internal tables, and found zero mismatches.
+- Recorded SHA-256 hashes for the referenced databases.
+- Audited all 7,000 training gold SQL queries under read-only
+  restrictions.
+- Defined and documented the Spider training eligibility policy.
+- Implemented and tested the dataset preparation script.
+- Ran the preparation script on all 7,000 training records.
+- Generated the eligible dataset, exclusion manifest, execution log,
+  unresolved-sample report, database-level split, and summary.
+- Independently verified record counts, database separation, and
+  database integrity.
+
+**Preparation results:**
+
+| Metric | Count |
+|---|---:|
+| Source training records | 7,000 |
+| Eligible records | 6,695 |
+| Excluded records | 305 |
+| Unresolved records | 0 |
+| Training records | 5,292 |
+| Internal validation records | 1,403 |
+
+**Exclusions:**
+
+| Reason | Count |
+|---|---:|
+| `empty_result` | 254 |
+| `result_too_large` | 38 |
+| `all_null_result` | 10 |
+| `gold_sql_execution_error` | 3 |
+
+**Output directory:** `data/spider/prepared/`
+
+**Key artifacts:**
+- `train.jsonl`
+- `validation.jsonl`
+- `exclusions.jsonl`
+- `unresolved.jsonl`
+- `execution_log.jsonl`
+- `splits.json`
+- `summary.json`
+
+**Verification:**
+- All 7,000 source records were processed.
+- All records are accounted for across eligible, excluded, and
+  unresolved outcomes.
+- No unresolved samples remain.
+- Training and validation databases do not overlap.
+- Database hashes before and after preparation match.
+- The preparation summary reports `status: OK` and `full_run: true`.
 
 **Remaining:**
-- [x] Remove the experimental custom database builder and restore the audit script to use the official SQaLe builder.
-- [x] Pin `SQaLe==0.2.0` and record the SQLite version used.
-- [x] Define sample eligibility and filtering rules.
-- [ ] Implement the eligibility and filtering rules.
-- [ ] Exclude examples whose gold SQL produces an empty result from training. For evaluation, exclude them or report them separately.
-- [ ] Validate gold SQL using the same read-only execution restrictions used for model-generated SQL.
-- [ ] Build prompt schemas from the actual reconstructed SQLite databases using `sqlite_master`.
-- [ ] Preserve schema-level separation when creating any additional training and evaluation splits.
-- [ ] Build the SQLite databases needed by the prepared examples.
-- [ ] Generate the training and evaluation JSONL files.
-- [ ] Inspect prepared examples and record dataset statistics.
-
-**Verification criteria:**
-- Dataset filtering and split rules are documented and implemented.
-- Training and evaluation examples do not overlap by `schema_id`.
-- The official SQaLe builder is used without source-data or schema repairs.
-- The SQaLe package and SQLite versions are recorded.
-- Gold queries used for training execute successfully under the read-only authorizer restrictions.
-- Empty-result examples are handled according to the documented policy.
-- Prompt schemas accurately reflect the corresponding reconstructed databases.
-- Prepared examples contain all information required by the training and reward pipeline.
-- Dataset statistics and representative examples are recorded.
+- None.
 
 ## Phase 2: SQL executor and reward
 
 **Status:** In progress
 
-**Objective:** Implement a reliable, read-only SQL execution component and a deterministic execution-based reward function for Text-to-SQL GRPO training.
+**Objective:** Implement a reliable, read-only SQL execution component and a deterministic execution-based reward function for Text-to-SQL GRPO training, using the prepared Spider dataset.
 
 **Completed:**
-- Implemented SQLite database creation and query execution utilities.
+- Implemented SQLite database connection and query execution utilities.
 - Added read-only protections using SQLite's `query_only` setting and an authorizer allowlist.
-- Added initial executor tests and started developing a safety-focused test suite.
+- Set a maximum result size of 1,000 rows.
+- Implemented initial executor tests covering permitted queries and prohibited operations.
+- Reviewed the executor's read-only protections, including write operations, schema modifications, `ATTACH`, and other prohibited statements.
+- Completed Spider data preparation, including gold-query validation under read-only execution restrictions.
+- Created database-disjoint training and validation splits.
+- Recorded dataset preparation results, exclusions, execution metadata, and reproducibility information.
 
 **Remaining:**
-- [ ] Complete and run tests against the actual executor implementation.
-- [ ] Verify that permitted queries work and prohibited operations, including writes and `ATTACH`, are rejected.
-- [ ] Ensure gold SQL and model-generated SQL are subject to the same read-only execution restrictions.
+- [ ] Complete and run the executor safety tests against the current implementation.
+- [ ] Verify that permitted queries work and prohibited operations are rejected.
+- [ ] Ensure gold and model-generated SQL are subject to the same read-only execution restrictions.
 - [ ] Ensure gold and generated SQL are executed against the same database instance for each example.
-- [ ] Address execution limits and other relevant safety protections.
+- [ ] Implement and verify appropriate execution limits, including timeout handling and protection against long-running generated queries.
 - [ ] Implement SQL extraction from model completions.
-- [ ] Implement result comparison and the reward function.
-- [ ] Test reward behavior on representative dataset examples, including empty and non-empty results.
+- [ ] Implement result comparison and the execution-based reward function.
+- [ ] Test reward behavior on representative prepared examples, including empty and non-empty results.
+- [ ] Integrate the executor and reward function with the GRPO training pipeline.
 
 **Verification criteria:**
 - Valid SELECT queries execute correctly.
 - Invalid SQL and prohibited operations are handled safely.
-- Query execution has appropriate resource limits.
+- Query execution has appropriate resource limits and timeout protections.
 - Gold and generated SQL use the same database instance and execution restrictions.
 - Result comparison and reward calculation are deterministic.
 - Gold queries receive the expected maximum reward.
-- Tests run successfully without requiring a GPU.
+- Executor and reward tests pass without requiring a GPU.
+- The executor and reward function integrate successfully with the selected GRPO training framework.
 
 ## Phase 3: Framework task module and configuration
 

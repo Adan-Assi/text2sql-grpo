@@ -1,6 +1,6 @@
 # Decisions
 
-Last updated: 2026-11-27
+Last updated: 2026-12-05
 
 This file records what has been decided, why, what else was considered, and what is still unknown. It is the single place for project-specific choices. Concept explanations are in [CONCEPTS.md](CONCEPTS.md); phase status is in [ROADMAP.md](ROADMAP.md).
 
@@ -21,7 +21,7 @@ When a decision changes, edit the record, add a line under **History**, and keep
 | D-001 | Project: Text-to-SQL with execution-based reward | CONFIRMED | n/a |
 | D-002 | Training path: foresight-rl-core local GRPO, TRL as fallback | CONFIRMED (strategy); fallback trigger in D-022 | Phase 0 / 4 |
 | D-003 | Own repo; framework cloned to `third_party/`; task loaded by file path | PROVISIONAL | Phase 0 / 3 |
-| D-004 | Dataset: SQaLe 2 | CONFIRMED | Phase 1 |
+| D-004 | Dataset: SQaLe 2 (historical) | SUPERSEDED | Phase 1 |
 | D-005 | Reward based on executing gold and generated SQL in SQLite | CONFIRMED | n/a |
 | D-006 | Reward tiers, values, and result-comparison rules | OPEN (tier shape PROVISIONAL) | Phase 2 |
 | D-007 | Model: Qwen3-1.7B, fallback Qwen3-0.6B | PROVISIONAL | Phase 4 |
@@ -42,7 +42,9 @@ When a decision changes, edit the record, add a line under **History**, and keep
 | D-022 | Fallback trigger to plain TRL | PROVISIONAL | Gate G2 |
 | D-023 | LoRA settings | OPEN | Phase 3 |
 | D-024 | Scope exclusions | PROVISIONAL | n/a |
-| D-025 | Official SQaLe reconstruction and version pinning | CONFIRMED | Phase 1 |
+| D-025 | Official SQaLe reconstruction and version pinning (historical) | SUPERSEDED | Phase 1 |
+| D-026 | SQaLe-specific sample eligibility | SUPERSEDED | Phase 1 |
+| D-027 | Dataset: original Spider and training eligibility | CONFIRMED | Phase 1 |
 
 ---
 
@@ -115,7 +117,7 @@ Sources read on 2026-11-15 unless noted. "Doc" means a file in the foresight-rl-
 **Open.** Nothing has been run (U13). How relative paths and file-path tasks resolve inside the training subprocess is unverified.
 
 ### D-004: Dataset
-**Status:** CONFIRMED.
+**Status:** SUPERSEDED by D-027.
 **Decision.** Use SQaLe 2:
 - [`trl-lab/SQaLe-2-text-to-SQL-Schemas`](https://huggingface.co/datasets/trl-lab/SQaLe-2-text-to-SQL-Schemas)
 - [`trl-lab/SQaLe-2-text-to-SQL-Queries`](https://huggingface.co/datasets/trl-lab/SQaLe-2-text-to-SQL-Queries)
@@ -123,7 +125,7 @@ Sources read on 2026-11-15 unless noted. "Doc" means a file in the foresight-rl-
 Use the official train/test splits and preserve schema-level separation.
 **Why.** SQaLe 2 provides schemas and corresponding Text-to-SQL queries, with separate train and test schema sets. It supports execution-based training and held-out evaluation.
 **Alternatives.** Spider (real multi-table schemas; databases need a separate download; useful as an out-of-distribution benchmark); BIRD (heavier); `gretelai/synthetic_text_to_sql` (previous candidate).
-**History.** Replaced the provisional Gretel dataset choice after inspecting SQaLe 2 and its database reconstruction workflow.
+**History.** Replaced the provisional Gretel dataset choice after inspecting SQaLe 2 and its database reconstruction workflow. This decision was later superseded by D-027, which selects original Spider as the initial project dataset.
 
 ### D-005: Execution-based reward on SQLite
 **Status:** CONFIRMED.
@@ -263,7 +265,7 @@ Use the official train/test splits and preserve schema-level separation.
 **Why.** Keep the project small and the reward deterministic, in line with the owner's request to avoid unnecessary complexity and cost. The framework's `evaluate` command is not used because we need a custom executor-based evaluation anyway.
 
 ### D-025: Official SQaLe reconstruction and version pinning
-**Status:** CONFIRMED.
+**Status:** SUPERSEDED. Historical SQaLe-specific implementation decision.
 **Decision.**
 - Use the official `sqale==0.2.0` package and its `build_database` function to reconstruct databases.
 - Do not modify source data, package code, or DDL to repair reconstruction discrepancies.
@@ -275,7 +277,7 @@ Use the official train/test splits and preserve schema-level separation.
 **History.** The initial investigation considered excluding examples affected by missing reconstructed rows. The final decision is to retain the official reconstruction and treat its limitations as documented constraints, not automatic exclusion criteria.
 
 ### D-026: Sample eligibility for dataset preparation
-**Status:** CONFIRMED.
+**Status:** SUPERSEDED by D-027. This decision applied to SQaLe 2.
 **Decision.**
 - Retain examples only when the required question, schema, and gold SQL are available.
 - The database must be constructible using the official SQaLe builder.
@@ -287,6 +289,35 @@ Use the official train/test splits and preserve schema-level separation.
 - Do not modify source data, database contents, or gold SQL to make an example eligible.
 **Why.** Eligibility should reflect whether an example can support the project's execution-based training objective, without changing the official reconstruction or discarding potentially meaningful results based on their shape.
 **Revisit.** Phase 1 implementation and Phase 2 executor validation, if implementation reveals an unresolved requirement.
+
+### D-027: Spider dataset and training eligibility
+**Status:** CONFIRMED.
+
+**Dataset.**
+- Use the original Spider benchmark as the initial dataset.
+- Use `train_spider.json` for training preparation.
+- Keep `dev.json` as the separate official development/evaluation split.
+- Do not include `train_others.json` in the initial training dataset.
+- Preserve the original questions, gold SQL, schema metadata, and SQLite databases.
+
+**Training eligibility.**
+- Apply the rules in `data/spider/ELIGIBILITY_POLICY.md`.
+- Exclude missing required inputs, gold SQL that is not read-only, confirmed gold SQL execution errors, empty results, all-NULL results, and results exceeding 1,000 rows.
+- Retry execution failures according to the policy. Unresolved examples must block preparation rather than being silently included or excluded.
+- Apply the same read-only restrictions to gold SQL and generated SQL.
+- Do not repair or modify source questions, SQL, or databases.
+
+**Preparation and validation.**
+- Generate eligible training data and an exclusion manifest.
+- Create a seeded internal validation split grouped by `db_id`, keeping its databases separate from the training databases.
+- Keep the official development split separate and unchanged.
+- Record reproducibility information and verify source database hashes before and after preparation.
+
+**Why.** Spider provides an established cross-domain Text-to-SQL benchmark with original SQLite databases and a database-disjoint train/dev split. Its initial audit found that 6,695 of 7,000 training examples meet the documented eligibility rules, with no unresolved examples.
+
+**Evidence.** See `data/spider/AUDIT_REPORT.md` and `data/spider/ELIGIBILITY_POLICY.md`.
+
+**History.** Supersedes D-004, which selected SQaLe 2, and the SQaLe-specific eligibility decision D-026. SQaLe investigation and reconstruction records remain historical.
 
 ---
 

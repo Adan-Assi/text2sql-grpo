@@ -1,0 +1,34 @@
+{
+    "split": "train",
+    "schemas_processed": 8836,
+    "queries_attempted": 169277,
+    "successful_queries": 169088,
+    "failed_queries": 189,
+    "database_build_failures": 0,
+    "empty_results": 123,
+    "nonempty_results": 168965,
+    "all_successful_results": {
+        "count": 169088,
+        "mean": 223.47,
+        "median": 2.0,
+        "p90": 37,
+        "p95": 58,
+        "p99": 185,
+        "minimum": 0,
+        "maximum": 21741300,
+        "exceeding_100": 2815,
+        "exceeding_1000": 110
+    },
+    "nonempty_successful_results": {
+        "count": 168965,
+        "mean": 223.64,
+        "median": 2,
+        "p90": 37,
+        "p95": 58,
+        "p99": 186,
+        "minimum": 1,
+        "maximum": 21741300,
+        "exceeding_100": 2815,
+        "exceeding_1000": 110
+    }
+}

@@ -1,20 +1,27 @@
 # Scripts
 
-Dataset audit scripts for the Text-to-SQL project.
-
-The Gretel scripts are retained for historical reference. The current dataset audit focuses on SQaLe 2.
+Scripts used for dataset audits and project preparation.
 
 ## Script index
 
 | Script | Dataset | Status | Purpose |
 |---|---|---|---|
-| `audit_sqale2_query_types.py` | SQaLe 2 | Current | Inspects the first 500 training queries, classifies them by their first SQL keyword, and reports counts and representative examples. Preliminary classification only; does not validate that queries are read-only. |
-| `audit_experiment_4.py` | Gretel | Legacy | Initial audit of 100 examples using streaming access, shuffle seed `42`, and buffer size `1,000`. Checks context construction, query execution, SELECT candidates, result sets, and failures. |
-| `audit_experiment_5.py` | Gretel | Legacy | Follow-up audit of 100 examples sampled after shuffling the full training split with seed `2026`. Runs the same checks as Experiment 4. |
+| `audit_sqale2_query_types.py` | SQaLe 2 | Historical | Inspects query types in the SQaLe 2 training data. |
+| `audit_sqale2_fidelity.py` | SQaLe 2 | Historical | Audits database reconstruction using the official SQaLe builder. |
+| `audit_experiment_4.py` | Gretel | Legacy | Initial audit of 100 examples using streaming access and shuffle seed `42`. |
+| `audit_experiment_5.py` | Gretel | Legacy | Follow-up audit of 100 examples using shuffle seed `2026`. |
+
+The Spider integrity, gold SQL execution, result-size, and all-NULL
+audits were run as diagnostic commands during dataset investigation.
+Their results are documented in `data/spider/AUDIT_REPORT.md`.
+
+The Spider preparation script will be added here after its
+implementation and verification.
 
 ## Notes
 
-- **Current:** Used for the active dataset and project workflow.
-- **Legacy:** Kept for historical reference; not part of the current data pipeline.
-- Experiments 4 and 5 are audits of the same Gretel dataset, not separate dataset evaluations.
-- Add new scripts to the table with their dataset, status, and a short description of their purpose.
+- **Historical:** Retained for decisions and investigations involving
+  earlier dataset candidates.
+- **Legacy:** Retained for historical reference and not part of the
+  current data pipeline.
+- Add new scripts to the table with their dataset, status, and purpose.

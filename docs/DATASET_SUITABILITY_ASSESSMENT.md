@@ -1244,3 +1244,13 @@ criteria, and preparation workflow are documented in:
 This document is retained for historical reference and is not the
 authoritative specification for the current dataset preparation
 pipeline.
+
+### Training-Split Gold Query Result Sizes
+
+A full analysis of the SQaLe 2 training split was completed on 2026-12-02. All 8,836 databases were reconstructed successfully, and 169,088 of the 169,277 gold queries executed successfully.
+
+The median result size was 2 rows, while 110 successful queries returned more than 1,000 rows (approximately 0.065%). Based on this distribution, a 1,000-row execution result limit was retained provisionally. Oversized results must be rejected rather than silently truncated.
+
+A further 189 gold SQL queries failed during execution and require investigation to determine the causes and their implications for training eligibility.
+
+See [SQaLe 2 Training-Split Result-Size Analysis](dataset_audits/sqale2_result_size_analysis.md) for the methodology and full results.

@@ -1,0 +1,68 @@
+[
+  {
+    "record_index": 3153,
+    "db_id": "assets_maintenance",
+    "question": "What is the description of the type of the company who concluded its contracts most recently?",
+    "query": "SELECT T1.company_name FROM Third_Party_Companies AS T1 JOIN Maintenance_Contracts AS T2 ON T1.company_id  =  T2.maintenance_contract_company_id JOIN Ref_Company_Types AS T3 ON T1.company_type_code  =  T3.company_type_code ORDER BY T2.contract_end_date DESC LIMIT 1",
+    "attempts": 2,
+    "attempt_details": [
+      {
+        "status": "sql_error",
+        "error": "no such table: Ref_Company_Types",
+        "elapsed_seconds": 0.0070813380007166415,
+        "authorizer_denials": []
+      },
+      {
+        "status": "sql_error",
+        "error": "no such table: Ref_Company_Types",
+        "elapsed_seconds": 0.006425495999792474,
+        "authorizer_denials": []
+      }
+    ],
+    "error": "no such table: Ref_Company_Types"
+  },
+  {
+    "record_index": 4513,
+    "db_id": "document_management",
+    "question": "Find the list of documents that are both in the most three popular type and have the most three popular structure.",
+    "query": "SELECT document_name FROM documents GROUP BY document_type_code ORDER BY count(*) DESC LIMIT 3 INTERSECT SELECT document_name FROM documents GROUP BY document_structure_code ORDER BY count(*) DESC LIMIT 3",
+    "attempts": 2,
+    "attempt_details": [
+      {
+        "status": "sql_error",
+        "error": "ORDER BY clause should come after INTERSECT not before",
+        "elapsed_seconds": 0.004577329998937785,
+        "authorizer_denials": []
+      },
+      {
+        "status": "sql_error",
+        "error": "ORDER BY clause should come after INTERSECT not before",
+        "elapsed_seconds": 0.004503877999013639,
+        "authorizer_denials": []
+      }
+    ],
+    "error": "ORDER BY clause should come after INTERSECT not before"
+  },
+  {
+    "record_index": 4514,
+    "db_id": "document_management",
+    "question": "What are the names of documents that have both one of the three most common types and one of three most common structures?",
+    "query": "SELECT document_name FROM documents GROUP BY document_type_code ORDER BY count(*) DESC LIMIT 3 INTERSECT SELECT document_name FROM documents GROUP BY document_structure_code ORDER BY count(*) DESC LIMIT 3",
+    "attempts": 2,
+    "attempt_details": [
+      {
+        "status": "sql_error",
+        "error": "ORDER BY clause should come after INTERSECT not before",
+        "elapsed_seconds": 0.004161021999607328,
+        "authorizer_denials": []
+      },
+      {
+        "status": "sql_error",
+        "error": "ORDER BY clause should come after INTERSECT not before",
+        "elapsed_seconds": 0.0041073849988606526,
+        "authorizer_denials": []
+      }
+    ],
+    "error": "ORDER BY clause should come after INTERSECT not before"
+  }
+]
