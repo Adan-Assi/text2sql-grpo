@@ -214,7 +214,7 @@ This policy establishes whether a sample is technically suitable for the project
 
 It does not guarantee that:
 
-- Every gold SQL query is semantically correct.
+- Every dataset-provided gold SQL query is semantically correct.
 - Every question has only one valid SQL formulation.
 - Matching execution results always indicate semantic equivalence.
 - Every executable sample provides an equally useful training signal.

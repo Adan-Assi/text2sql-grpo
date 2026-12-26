@@ -4,11 +4,13 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "datasets>=5.2.0",
+    "foresightrlcore",
     "sqale==0.2.0",
 ]
 
 [dependency-groups]
 dev = [
+    "ipykernel>=7.4.0",
     "pytest>=9.2.0",
 ]
 
@@ -18,3 +20,11 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/text2sql_grpo"]
+
+[tool.uv.workspace]
+members = [
+    "third_party/foresight-rl-core",
+]
+
+[tool.uv.sources]
+foresightrlcore = { workspace = true, editable = true }

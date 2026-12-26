@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-06
+Last updated: 2026-12-26
 
 This roadmap tracks the project's progress across nine phases (0–8), ordered by dependency.
 
@@ -22,7 +22,7 @@ This roadmap tracks the project's progress across nine phases (0–8), ordered b
 | Phase | Goal | Environment | Status |
 |---|---|---|---|
 | 0 | Project setup and framework validation | Laptop | In progress |
-| 1 | Dataset preparation and validation | Laptop | In progress |
+| 1 | Dataset preparation and validation | Laptop | Done (verified) |
 | 2 | SQL execution, safety, and reward implementation | Laptop | In progress |
 | 3 | Foresight task module and training configuration | Laptop | Not started |
 | 4 | GPU setup, baseline evaluation, and pipeline smoke test | GPU | Not started |
@@ -42,21 +42,21 @@ This roadmap tracks the project's progress across nine phases (0–8), ordered b
 - Initialized the Python project using `uv`.
 - Set up the virtual environment and installed initial dependencies.
 - Cloned Foresight RL Core into `third_party/`.
-- Installed the framework locally for development.
+- Installed Foresight RL Core as an editable local dependency.
+- Verified that the `rl-train` CLI works inside the project environment using `uv run`.
+- Successfully validated the shipped `local_example.yaml` configuration using `rl-train validate`.
+- Recorded the framework commit hash: `705d8e40ee57ff91f4461cca5fb5303981123db1`.
 
 **Remaining:**
-- [ ] Verify the framework CLI works.
-- [ ] Run `rl-train validate` on a shipped example configuration.
-- [ ] Record the framework commit hash.
-- [ ] Review the framework's example task and configuration.
-- [ ] Record the setup and validation results.
+- [ ] Review the shipped example task implementation and configuration to understand how they connect to the framework.
+- [ ] Record the setup and validation results in the project documentation.
 
 **Verification criteria:**
 - Framework CLI runs inside the project environment.
 - A shipped example configuration passes validation.
 - Framework version and setup details are recorded.
 
-## Phase 1: Dataset preparation
+## Phase 1: Dataset preparation and validation
 
 **Status:** Done (verified)
 
@@ -105,6 +105,11 @@ questions, gold SQL, or SQLite databases.
 
 **Output directory:** `data/spider/prepared/`
 
+**Documentation:**
+- `data/spider/README.md` – Dataset scope, preparation process, and results.
+- `data/spider/ELIGIBILITY_POLICY.md` – Training eligibility and exclusion rules.
+- `data/spider/AUDIT_REPORT.md` – Integrity, execution, and preparation audit findings.
+
 **Key artifacts:**
 - `train.jsonl`
 - `validation.jsonl`
@@ -116,11 +121,10 @@ questions, gold SQL, or SQLite databases.
 
 **Verification:**
 - All 7,000 source records were processed.
-- All records are accounted for across eligible, excluded, and
-  unresolved outcomes.
-- No unresolved samples remain.
-- Training and validation databases do not overlap.
-- Database hashes before and after preparation match.
+- Eligible, excluded, and unresolved records account for all 7,000 source records.
+- No unresolved records remain.
+- Training and validation splits are database-disjoint.
+- All 140 training database files independently match their recorded pre-preparation SHA-256 hashes.
 - The preparation summary reports `status: OK` and `full_run: true`.
 
 **Remaining:**
@@ -138,9 +142,6 @@ questions, gold SQL, or SQLite databases.
 - Set a maximum result size of 1,000 rows.
 - Implemented initial executor tests covering permitted queries and prohibited operations.
 - Reviewed the executor's read-only protections, including write operations, schema modifications, `ATTACH`, and other prohibited statements.
-- Completed Spider data preparation, including gold-query validation under read-only execution restrictions.
-- Created database-disjoint training and validation splits.
-- Recorded dataset preparation results, exclusions, execution metadata, and reproducibility information.
 
 **Remaining:**
 - [ ] Complete and run the executor safety tests against the current implementation.

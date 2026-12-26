@@ -1,13 +1,16 @@
 # Spider Dataset Audit Report
 
-Date: 2026-12-05
-Dataset: Original Spider benchmark
-Training split: `train_spider.json`
-Development split: `dev.json`
+Original audit date: 2026-12-05  
+Preparation status: Completed  
+Dataset: Original Spider benchmark  
+Training source: `train_spider.json`  
+Development source: `dev.json`
 
 ## 1. Summary
 
-The Spider integrity and gold SQL execution audits are complete.
+The Spider integrity and gold SQL execution audits are complete. Dataset preparation and the internal training/validation split have also been completed and verified.
+
+### Original audit results
 
 | Metric | Result |
 |---|---:|
@@ -23,11 +26,23 @@ The Spider integrity and gold SQL execution audits are complete.
 | Eligible training samples | 6,695 |
 | Training eligibility rate | 95.64% |
 
-The four exclusion categories are disjoint. Therefore, 305 samples are
-excluded and 6,695 remain eligible.
+The four exclusion categories are disjoint. Therefore, 305 samples are excluded and 6,695 remain eligible.
 
-The audit supports proceeding with Spider as the initial dataset for
-the project's execution-based Text-to-SQL training pipeline.
+### Preparation results
+
+| Metric | Result |
+|---|---:|
+| Eligible samples processed | 6,695 |
+| Training samples | 5,292 |
+| Internal validation samples | 1,403 |
+| Training databases | 112 |
+| Validation databases | 28 |
+| Database overlap | 0 |
+| Unresolved samples | 0 |
+
+The preparation process produced the eligible datasets, execution log, exclusion manifest, unresolved-sample file, and database-level split information.
+
+The results support proceeding with Spider as the initial dataset for the project's execution-based Text-to-SQL training pipeline.
 
 ## 2. Dataset integrity audit
 
@@ -50,11 +65,7 @@ the project's execution-based Text-to-SQL training pipeline.
 | Missing questions or gold SQL | 0 |
 | Schema mismatches after correction | 0 |
 
-The first schema comparison reported three mismatches involving
-`sqlite_sequence`. The audit script had excluded SQLite internal
-tables. Follow-up inspection confirmed that the table and its
-expected `name` and `seq` columns existed. The corrected comparison
-included internal tables and found zero mismatches.
+The first schema comparison reported three mismatches involving `sqlite_sequence`. The audit script had excluded SQLite internal tables. Follow-up inspection confirmed that the table and its expected `name` and `seq` columns existed. The corrected comparison included internal tables and found zero mismatches.
 
 A SHA-256 manifest was generated at:
 
@@ -72,10 +83,7 @@ It matched the expected checksum used during download.
 
 **Training scope:** all 7,000 records in `train_spider.json`.
 
-Gold SQL was executed against the corresponding original SQLite
-databases under the project's read-only restrictions. Result sizes
-were counted exactly rather than inferred from the executor's
-1,000-row fetch limit.
+Gold SQL was executed against the corresponding original SQLite databases under the project's read-only restrictions. Result sizes were counted exactly rather than inferred from the executor's 1,000-row fetch limit.
 
 ### 3.1 Execution outcomes
 
@@ -98,12 +106,9 @@ No read-only authorizer denials were recorded.
 | More than 1,000 rows | 38 |
 | Largest result | 18,228 rows |
 
-The all-NULL and oversized categories do not overlap. The empty
-result category is also separate from both.
+The all-NULL and oversized categories do not overlap. The empty result category is also separate from both.
 
-The 1,000-row threshold is retained for the initial implementation.
-A result of exactly 1,000 rows is permitted; a result larger than
-1,000 rows is excluded from training.
+The 1,000-row threshold is retained for the initial implementation. A result of exactly 1,000 rows is permitted; a result larger than 1,000 rows is excluded from training.
 
 ### 3.3 Confirmed SQL errors
 
@@ -115,27 +120,22 @@ Three training records reproducibly failed SQL execution:
 | 4513 | `document_management` | Invalid placement of `ORDER BY` before `INTERSECT`. |
 | 4514 | `document_management` | Invalid placement of `ORDER BY` before `INTERSECT`. |
 
-The database schema metadata was checked for the affected databases.
-The source gold SQL and database files were not modified.
+The database schema metadata was checked for the affected databases. The source gold SQL and database files were not modified.
 
 These records are excluded as `gold_sql_execution_error`.
 
 ### 3.4 Development-set diagnostic
 
-The initial development-set execution check covered all 1,034
-records.
+The initial development-set execution check covered all 1,034 records.
 
 | Finding | Samples |
 |---|---:|
 | Queries exceeding the 1,000-row executor limit | 12 |
 | Other execution failures | 0 |
 
-The 12 oversized queries were not treated as SQL syntax or execution
-errors. The official development set remains unchanged.
+The 12 oversized queries were not treated as SQL syntax or execution errors. The official development set remains unchanged.
 
-The development set follows its separate evaluation policy in
-`ELIGIBILITY_POLICY.md`. The training exclusion rules are not
-applied to it.
+The development set follows its separate evaluation policy in `ELIGIBILITY_POLICY.md`. The training exclusion rules are not applied to it.
 
 ## 4. Training eligibility
 
@@ -154,33 +154,107 @@ Eligibility rate:
 
 `6,695 / 7,000 = 95.64%`
 
-These are audit baseline counts. The preparation script must apply
-the policy independently and calculate its own counts. Its output
-must be checked against this baseline rather than hardcoding it.
+The preparation script applied the documented policy independently. Its resulting eligibility counts were checked against the audit baseline.
 
-## 5. Decisions and limitations
+All 6,695 eligible samples were assigned to either the training or internal validation split. No unresolved samples remained.
+
+## 5. Dataset preparation and split verification
+
+**Status: COMPLETED — VERIFICATION PASSED**
+
+Dataset preparation was performed using the documented eligibility policy and a database-disjoint split strategy.
+
+### 5.1 Preparation configuration
+
+| Setting | Value |
+|---|---|
+| Random seed | 42 |
+| Target validation fraction | 0.20 |
+| Execution timeout | 30 seconds |
+| Maximum result rows | 1,000 |
+| Maximum attempts | 3 |
+| Split strategy | Database-disjoint (`db_id`) |
+
+### 5.2 Prepared dataset statistics
+
+| Split | Examples | Percentage | Databases |
+|---|---:|---:|---:|
+| Training | 5,292 | 79.0% | 112 |
+| Internal validation | 1,403 | 21.0% | 28 |
+| **Total** | **6,695** | **100%** | **140** |
+
+The split is database-disjoint: no database appears in both training and internal validation.
+
+The 20% validation fraction is a target. Because assignment is performed at the database level, the resulting example-level proportion is approximately 21%.
+
+### 5.3 Exclusion results
+
+| Exclusion reason | Samples |
+|---|---:|
+| `empty_result` | 254 |
+| `result_too_large` | 38 |
+| `all_null_result` | 10 |
+| `gold_sql_execution_error` | 3 |
+| **Total** | **305** |
+
+All exclusion categories are disjoint. No eligible examples were excluded, and no unresolved examples remained.
+
+### 5.4 Generated outputs
+
+Prepared files are stored under `data/spider/prepared/`:
+
+| File | Purpose |
+|---|---|
+| `train.jsonl` | Eligible training examples |
+| `validation.jsonl` | Internal validation examples |
+| `execution_log.jsonl` | Execution and eligibility outcomes |
+| `exclusions.jsonl` | Excluded examples and reason codes |
+| `unresolved.jsonl` | Examples that could not be resolved |
+| `splits.json` | Database-level split information |
+| `summary.json` | Preparation status, record counts, exclusion statistics, database integrity, and reproducibility metadata |
+
+### 5.5 Verification checks
+
+The prepared outputs and split were checked for:
+
+- Database disjointness between training and validation.
+- Duplicate example indexes.
+- Assignment of every eligible example.
+- Correct training and validation record counts.
+- Preservation of original example records.
+- Agreement between the validation database list and the generated split.
+
+**Overall verification result: PASSED.**
+
+The official Spider `dev.json` was not modified or included in the internal split.
+
+## 6. Decisions and limitations
+
+The following decisions define the initial dataset preparation:
 
 - Use `train_spider.json` as the initial training candidate set.
 - Do not include `train_others.json` in the initial experiment.
 - Preserve the official `dev.json` unchanged.
 - Use original SQLite database files.
 - Do not repair gold SQL or modify source databases.
-- Exclude empty, all-NULL, oversized, and confirmed SQL-error
-  training examples according to the documented policy.
+- Exclude empty, all-NULL, oversized, and confirmed SQL-error training examples according to the documented policy.
 - Keep the 1,000-row maximum for the initial implementation.
-- Keep training and internal validation databases disjoint.
+- Use a seeded, database-disjoint training/validation split.
 
 This audit establishes technical eligibility, not semantic correctness.
-It does not guarantee that every gold annotation is correct, that
-execution matches prove semantic equivalence, or that all eligible
-samples provide equally useful GRPO training signals.
 
-## 6. Remaining work
+It does not guarantee that every gold annotation is correct, that execution matches prove semantic equivalence, or that all eligible samples provide equally useful GRPO training signals.
 
-1. Implement the reproducible dataset preparation script.
-2. Generate eligible training data and an exclusion manifest.
-3. Create a seeded internal validation split grouped by `db_id`.
-4. Verify source database hashes remain unchanged.
-5. Record prepared dataset statistics.
-6. Complete reward/comparator tests.
-7. Run the training-signal smoke test.
+## 7. Remaining work
+
+Dataset integrity auditing, gold SQL execution auditing, eligibility filtering, and internal split preparation are complete.
+
+Remaining project work includes:
+
+1. Complete reward/comparator implementation and tests.
+2. Validate the training pipeline and GRPO integration.
+3. Run the training-signal smoke test.
+4. Establish an untuned baseline.
+5. Run and evaluate GRPO training experiments.
+
+These tasks are tracked in `docs/ROADMAP.md`.
