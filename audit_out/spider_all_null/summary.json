@@ -1,0 +1,14 @@
+{
+  "total_samples": 7000,
+  "successful_executions": 6997,
+  "empty_results": 254,
+  "all_null_results": 10,
+  "oversized_results": 38,
+  "confirmed_sql_errors": 3,
+  "authorizer_denials": 0,
+  "unresolved_samples": 0,
+  "total_execution_attempts": 7003,
+  "timeout_seconds": 30,
+  "batch_size": 10000,
+  "max_result_rows": 1000
+}

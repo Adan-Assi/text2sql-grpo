@@ -18,6 +18,17 @@ env/
 
 # Data and model artifacts
 data/*
+
+# Track Spider documentation and figures, but ignore dataset files
+!data/spider/
+data/spider/*
+!data/spider/README.md
+!data/spider/ELIGIBILITY_POLICY.md
+!data/spider/AUDIT_REPORT.md
+!data/spider/figures/
+data/spider/figures/*
+!data/spider/figures/*.svg
+
 !data/.gitkeep
 *.db
 *.sqlite

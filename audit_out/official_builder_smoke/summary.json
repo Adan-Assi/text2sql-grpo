@@ -1,0 +1,64 @@
+{
+  "n_schemas": 1,
+  "n_examples": 1,
+  "reasons": {
+    "ok": 1
+  },
+  "mismatch_details": {},
+  "reasons_by_difficulty": {
+    "hard": {
+      "ok": 1
+    }
+  },
+  "fidelity_flag_counts": {
+    "rows_missing": 2
+  },
+  "observed_max_stored_len": 5,
+  "assumed_stored_cap": 50,
+  "config": {
+    "schemas_dir": "data/sqale2/schemas_test/data",
+    "queries_dir": "data/sqale2/queries_test/data",
+    "split": "test",
+    "n_schemas": 1,
+    "max_questions_per_schema": 1,
+    "seed": 0,
+    "time_budget": 5.0,
+    "out": "audit_out/official_builder_smoke"
+  },
+  "schema_ids": [
+    "schema_010628"
+  ],
+  "column_types": {
+    "schemas": {
+      "schema_id": "string",
+      "full_schema": "string",
+      "schema_content": "string",
+      "number_of_tables": "int64"
+    },
+    "queries": {
+      "question_id": "string",
+      "schema_id": "string",
+      "sql": "string",
+      "difficulty": "string",
+      "questions": "struct<verbose: string, evidence_supported: string, structured: string, requirements_list: string, short_ambiguous: string, short_high_level: string, casual: string, spelling_grammar_mistakes: string>",
+      "relevant_tables": "string",
+      "number_of_relevant_tables": "int64",
+      "execution_result": "string"
+    }
+  },
+  "env": {
+    "python": "3.12.16",
+    "sqlite": "3.37.2",
+    "pyarrow": "26.0.1",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "sqale": "0.2.0"
+  },
+  "files": {
+    "schemas": [
+      "test-00000-of-00001.parquet:178265235"
+    ],
+    "queries": [
+      "test-00000-of-00001.parquet:12955688"
+    ]
+  }
+}

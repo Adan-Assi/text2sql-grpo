@@ -1,0 +1,609 @@
+{
+  "source_file": "train_spider.json",
+  "total_source_records": 7000,
+  "description": "Original Spider training records with non-size-related gold SQL execution failures.",
+  "records": [
+    {
+      "record_index": 3153,
+      "error": "no such table: Ref_Company_Types",
+      "classification": "Gold SQL references a nonexistent table and column; also inconsistent with the question.",
+      "original_record": {
+        "db_id": "assets_maintenance",
+        "query": "SELECT T1.company_name FROM Third_Party_Companies AS T1 JOIN Maintenance_Contracts AS T2 ON T1.company_id  =  T2.maintenance_contract_company_id JOIN Ref_Company_Types AS T3 ON T1.company_type_code  =  T3.company_type_code ORDER BY T2.contract_end_date DESC LIMIT 1",
+        "query_toks": [
+          "SELECT",
+          "T1.company_name",
+          "FROM",
+          "Third_Party_Companies",
+          "AS",
+          "T1",
+          "JOIN",
+          "Maintenance_Contracts",
+          "AS",
+          "T2",
+          "ON",
+          "T1.company_id",
+          "=",
+          "T2.maintenance_contract_company_id",
+          "JOIN",
+          "Ref_Company_Types",
+          "AS",
+          "T3",
+          "ON",
+          "T1.company_type_code",
+          "=",
+          "T3.company_type_code",
+          "ORDER",
+          "BY",
+          "T2.contract_end_date",
+          "DESC",
+          "LIMIT",
+          "1"
+        ],
+        "query_toks_no_value": [
+          "select",
+          "t1",
+          ".",
+          "company_name",
+          "from",
+          "third_party_companies",
+          "as",
+          "t1",
+          "join",
+          "maintenance_contracts",
+          "as",
+          "t2",
+          "on",
+          "t1",
+          ".",
+          "company_id",
+          "=",
+          "t2",
+          ".",
+          "maintenance_contract_company_id",
+          "join",
+          "ref_company_types",
+          "as",
+          "t3",
+          "on",
+          "t1",
+          ".",
+          "company_type_code",
+          "=",
+          "t3",
+          ".",
+          "company_type_code",
+          "order",
+          "by",
+          "t2",
+          ".",
+          "contract_end_date",
+          "desc",
+          "limit",
+          "value"
+        ],
+        "question": "What is the description of the type of the company who concluded its contracts most recently?",
+        "question_toks": [
+          "What",
+          "is",
+          "the",
+          "description",
+          "of",
+          "the",
+          "type",
+          "of",
+          "the",
+          "company",
+          "who",
+          "concluded",
+          "its",
+          "contracts",
+          "most",
+          "recently",
+          "?"
+        ],
+        "sql": {
+          "except": null,
+          "from": {
+            "conds": [
+              [
+                false,
+                2,
+                [
+                  0,
+                  [
+                    0,
+                    1,
+                    false
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  7,
+                  false
+                ],
+                null
+              ]
+            ],
+            "table_units": [
+              [
+                "table_unit",
+                0
+              ],
+              [
+                "table_unit",
+                1
+              ]
+            ]
+          },
+          "groupBy": [],
+          "having": [],
+          "intersect": null,
+          "limit": 1,
+          "orderBy": [
+            "desc",
+            [
+              [
+                0,
+                [
+                  0,
+                  9,
+                  false
+                ],
+                null
+              ]
+            ]
+          ],
+          "select": [
+            false,
+            [
+              [
+                0,
+                [
+                  0,
+                  [
+                    0,
+                    3,
+                    false
+                  ],
+                  null
+                ]
+              ]
+            ]
+          ],
+          "union": null,
+          "where": []
+        }
+      }
+    },
+    {
+      "record_index": 4513,
+      "error": "ORDER BY clause should come after INTERSECT not before",
+      "classification": "Invalid SQLite syntax; apparent semantic inconsistency between GROUP BY and selected column.",
+      "original_record": {
+        "db_id": "document_management",
+        "query": "SELECT document_name FROM documents GROUP BY document_type_code ORDER BY count(*) DESC LIMIT 3 INTERSECT SELECT document_name FROM documents GROUP BY document_structure_code ORDER BY count(*) DESC LIMIT 3",
+        "query_toks": [
+          "SELECT",
+          "document_name",
+          "FROM",
+          "documents",
+          "GROUP",
+          "BY",
+          "document_type_code",
+          "ORDER",
+          "BY",
+          "count",
+          "(",
+          "*",
+          ")",
+          "DESC",
+          "LIMIT",
+          "3",
+          "INTERSECT",
+          "SELECT",
+          "document_name",
+          "FROM",
+          "documents",
+          "GROUP",
+          "BY",
+          "document_structure_code",
+          "ORDER",
+          "BY",
+          "count",
+          "(",
+          "*",
+          ")",
+          "DESC",
+          "LIMIT",
+          "3"
+        ],
+        "query_toks_no_value": [
+          "select",
+          "document_name",
+          "from",
+          "documents",
+          "group",
+          "by",
+          "document_type_code",
+          "order",
+          "by",
+          "count",
+          "(",
+          "*",
+          ")",
+          "desc",
+          "limit",
+          "value",
+          "intersect",
+          "select",
+          "document_name",
+          "from",
+          "documents",
+          "group",
+          "by",
+          "document_structure_code",
+          "order",
+          "by",
+          "count",
+          "(",
+          "*",
+          ")",
+          "desc",
+          "limit",
+          "value"
+        ],
+        "question": "Find the list of documents that are both in the most three popular type and have the most three popular structure.",
+        "question_toks": [
+          "Find",
+          "the",
+          "list",
+          "of",
+          "documents",
+          "that",
+          "are",
+          "both",
+          "in",
+          "the",
+          "most",
+          "three",
+          "popular",
+          "type",
+          "and",
+          "have",
+          "the",
+          "most",
+          "three",
+          "popular",
+          "structure",
+          "."
+        ],
+        "sql": {
+          "from": {
+            "table_units": [
+              [
+                "table_unit",
+                5
+              ]
+            ],
+            "conds": []
+          },
+          "select": [
+            false,
+            [
+              [
+                0,
+                [
+                  0,
+                  [
+                    0,
+                    22,
+                    false
+                  ],
+                  null
+                ]
+              ]
+            ]
+          ],
+          "where": [],
+          "groupBy": [
+            [
+              0,
+              20,
+              false
+            ]
+          ],
+          "having": [],
+          "orderBy": [
+            "desc",
+            [
+              [
+                0,
+                [
+                  3,
+                  0,
+                  false
+                ],
+                null
+              ]
+            ]
+          ],
+          "limit": 3,
+          "intersect": {
+            "from": {
+              "table_units": [
+                [
+                  "table_unit",
+                  5
+                ]
+              ],
+              "conds": []
+            },
+            "select": [
+              false,
+              [
+                [
+                  0,
+                  [
+                    0,
+                    [
+                      0,
+                      22,
+                      false
+                    ],
+                    null
+                  ]
+                ]
+              ]
+            ],
+            "where": [],
+            "groupBy": [
+              [
+                0,
+                19,
+                false
+              ]
+            ],
+            "having": [],
+            "orderBy": [
+              "desc",
+              [
+                [
+                  0,
+                  [
+                    3,
+                    0,
+                    false
+                  ],
+                  null
+                ]
+              ]
+            ],
+            "limit": 3,
+            "intersect": null,
+            "union": null,
+            "except": null
+          },
+          "union": null,
+          "except": null
+        }
+      }
+    },
+    {
+      "record_index": 4514,
+      "error": "ORDER BY clause should come after INTERSECT not before",
+      "classification": "Invalid SQLite syntax; apparent semantic inconsistency between GROUP BY and selected column.",
+      "original_record": {
+        "db_id": "document_management",
+        "query": "SELECT document_name FROM documents GROUP BY document_type_code ORDER BY count(*) DESC LIMIT 3 INTERSECT SELECT document_name FROM documents GROUP BY document_structure_code ORDER BY count(*) DESC LIMIT 3",
+        "query_toks": [
+          "SELECT",
+          "document_name",
+          "FROM",
+          "documents",
+          "GROUP",
+          "BY",
+          "document_type_code",
+          "ORDER",
+          "BY",
+          "count",
+          "(",
+          "*",
+          ")",
+          "DESC",
+          "LIMIT",
+          "3",
+          "INTERSECT",
+          "SELECT",
+          "document_name",
+          "FROM",
+          "documents",
+          "GROUP",
+          "BY",
+          "document_structure_code",
+          "ORDER",
+          "BY",
+          "count",
+          "(",
+          "*",
+          ")",
+          "DESC",
+          "LIMIT",
+          "3"
+        ],
+        "query_toks_no_value": [
+          "select",
+          "document_name",
+          "from",
+          "documents",
+          "group",
+          "by",
+          "document_type_code",
+          "order",
+          "by",
+          "count",
+          "(",
+          "*",
+          ")",
+          "desc",
+          "limit",
+          "value",
+          "intersect",
+          "select",
+          "document_name",
+          "from",
+          "documents",
+          "group",
+          "by",
+          "document_structure_code",
+          "order",
+          "by",
+          "count",
+          "(",
+          "*",
+          ")",
+          "desc",
+          "limit",
+          "value"
+        ],
+        "question": "What are the names of documents that have both one of the three most common types and one of three most common structures?",
+        "question_toks": [
+          "What",
+          "are",
+          "the",
+          "names",
+          "of",
+          "documents",
+          "that",
+          "have",
+          "both",
+          "one",
+          "of",
+          "the",
+          "three",
+          "most",
+          "common",
+          "types",
+          "and",
+          "one",
+          "of",
+          "three",
+          "most",
+          "common",
+          "structures",
+          "?"
+        ],
+        "sql": {
+          "from": {
+            "table_units": [
+              [
+                "table_unit",
+                5
+              ]
+            ],
+            "conds": []
+          },
+          "select": [
+            false,
+            [
+              [
+                0,
+                [
+                  0,
+                  [
+                    0,
+                    22,
+                    false
+                  ],
+                  null
+                ]
+              ]
+            ]
+          ],
+          "where": [],
+          "groupBy": [
+            [
+              0,
+              20,
+              false
+            ]
+          ],
+          "having": [],
+          "orderBy": [
+            "desc",
+            [
+              [
+                0,
+                [
+                  3,
+                  0,
+                  false
+                ],
+                null
+              ]
+            ]
+          ],
+          "limit": 3,
+          "intersect": {
+            "from": {
+              "table_units": [
+                [
+                  "table_unit",
+                  5
+                ]
+              ],
+              "conds": []
+            },
+            "select": [
+              false,
+              [
+                [
+                  0,
+                  [
+                    0,
+                    [
+                      0,
+                      22,
+                      false
+                    ],
+                    null
+                  ]
+                ]
+              ]
+            ],
+            "where": [],
+            "groupBy": [
+              [
+                0,
+                19,
+                false
+              ]
+            ],
+            "having": [],
+            "orderBy": [
+              "desc",
+              [
+                [
+                  0,
+                  [
+                    3,
+                    0,
+                    false
+                  ],
+                  null
+                ]
+              ]
+            ],
+            "limit": 3,
+            "intersect": null,
+            "union": null,
+            "except": null
+          },
+          "union": null,
+          "except": null
+        }
+      }
+    }
+  ]
+}
